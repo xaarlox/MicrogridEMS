@@ -1,0 +1,4 @@
+<resources>
+    <!-- Overrides the name from src/main for the dev flavor, so both builds are distinguishable on a device -->
+    <string name="app_name">MicrogridEMS Dev</string>
+</resources>
