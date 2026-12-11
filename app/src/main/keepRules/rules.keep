@@ -1,12 +1,21 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# Project keep rules for R8 (AGP 9.3+: every *.keep file in src/main/keepRules is passed to R8).
+# Libraries (Retrofit, OkHttp, Room, Compose, Gson) ship their own consumer rules;
+# here only what the app itself accesses by reflection is kept.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Gson creates the Open-Meteo DTOs by reflection: keep the classes, their fields and constructors.
+# Without this R8 may remove the "unused" no-arg constructor or rename fields, and the forecast would be empty.
+-keep class com.xaarlox.microgrid_ems.data.remote.dto.** { *; }
+
+# Generic type information for Retrofit suspend functions and Gson TypeToken
+-keepattributes Signature, InnerClasses, EnclosingMethod
+-keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations, AnnotationDefault
+
+# Enum constants are stored in Room as names (SourceType.valueOf(...)); keep valueOf/values working
+-keepclassmembers enum com.xaarlox.microgrid_ems.domain.model.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# Readable stack traces in Play Console crash reports (mapping.txt is uploaded with the bundle)
+-keepattributes SourceFile, LineNumberTable
+-renamesourcefileattribute SourceFile

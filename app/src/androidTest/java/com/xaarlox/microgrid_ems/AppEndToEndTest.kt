@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -71,12 +72,18 @@ class AppEndToEndTest {
 
         compose.waitUntilAtLeastOneExists(hasTestTag("search_field"), 5_000)
         compose.onNodeWithTag("search_field").performTextInput(name)
-        compose.waitUntilAtLeastOneExists(hasContentDescription("Видалити $name"), 5_000)
+        // The row's delete button exists only in the list (the search field also contains the name)
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Видалити $name"), 10_000)
+
+        // The soft keyboard opened by the search field can cover the list: close it before tapping
+        Espresso.closeSoftKeyboard()
+        compose.waitForIdle()
 
         // Clean up so repeated runs do not grow the registry
-        compose.onNodeWithContentDescription("Видалити $name").performClick()
+        compose.onNodeWithContentDescription("Видалити $name").performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Видалити"), 5_000)
         compose.onNodeWithText("Видалити").performClick()
-        compose.waitUntilDoesNotExist(hasContentDescription("Видалити $name"), 5_000)
+        compose.waitUntilDoesNotExist(hasContentDescription("Видалити $name"), 10_000)
     }
 
     @Test

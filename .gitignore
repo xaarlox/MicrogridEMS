@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Release signing secrets (task 27) — never commit them
+keystore.properties
+*.jks
+*.keystore
+.idea/

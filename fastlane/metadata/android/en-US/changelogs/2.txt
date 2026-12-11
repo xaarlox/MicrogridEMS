@@ -1,0 +1,3 @@
+• Android 16 support
+• Smaller app size thanks to R8 optimization
+• More robust monitoring when saving data fails

@@ -1,0 +1,25 @@
+Microgrid EMS is an energy management system for a renewable microgrid in the operator's pocket.
+
+REAL-TIME MONITORING
+• Solar, wind, load and battery storage (BESS) power
+• State of charge, grid exchange, voltage and frequency
+• Operating modes: self-sufficient, import, export, islanded
+
+SMART DISPATCH
+• Self-consumption priority: surplus → charge BESS → export → curtail
+• Deficit → discharge BESS → import → controlled load shedding
+• Fault scenarios: grid outage, peak load, heavy clouds, calm wind
+
+GENERATION FORECAST
+• 3-day Open-Meteo weather forecast and expected PV and wind output
+• Works offline with the cached forecast
+
+ANALYTICS AND ALARMS
+• Energy balance, self-sufficiency, self-consumption, avoided CO₂
+• Alarm log based on EN 50160 (voltage, frequency) with acknowledgement
+
+ASSET REGISTRY
+• Add, edit and disable PV plants, wind turbines and batteries with input validation
+
+No sign-up, no ads, all data stays on the device.
+Student project of the "Mobile Software Development" course, Igor Sikorsky Kyiv Polytechnic Institute.
