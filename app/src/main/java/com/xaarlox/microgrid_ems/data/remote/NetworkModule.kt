@@ -12,8 +12,12 @@ object NetworkModule {
 
     private fun okHttpClient(): OkHttpClient {
         val logging = HttpLoggingInterceptor().apply {
-            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC
-            else HttpLoggingInterceptor.Level.NONE
+            // release: nothing is logged; dev flavor: full bodies for debugging; prod debug: request lines only
+            level = when {
+                !BuildConfig.DEBUG -> HttpLoggingInterceptor.Level.NONE
+                BuildConfig.VERBOSE_LOGGING -> HttpLoggingInterceptor.Level.BODY
+                else -> HttpLoggingInterceptor.Level.BASIC
+            }
         }
         return OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)

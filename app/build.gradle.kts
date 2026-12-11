@@ -1,8 +1,26 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+/*
+ * Release signing (task 27). Secrets are NEVER committed:
+ *  - locally they are read from keystore.properties in the project root (listed in .gitignore);
+ *  - on CI they come from environment variables filled from GitHub Secrets.
+ * Without them the release build is still assembled, but unsigned.
+ */
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun signingValue(property: String, env: String): String? =
+    keystoreProperties.getProperty(property) ?: System.getenv(env)
+
+val releaseStoreFile = signingValue("storeFile", "MICROGRID_KEYSTORE_PATH")
 
 android {
     namespace = "com.xaarlox.microgrid_ems"
@@ -13,18 +31,56 @@ android {
     defaultConfig {
         applicationId = "com.xaarlox.microgrid_ems"
         minSdk = 24
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // Google Play: since 31.08.2026 new apps and updates must target Android 16 (API 36)
+        targetSdk = 36
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    buildTypes {
-        release {
-            optimization {
-                enable = false
+    signingConfigs {
+        create("release") {
+            if (releaseStoreFile != null) {
+                storeFile = file(releaseStoreFile)
+                storePassword = signingValue("storePassword", "MICROGRID_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "MICROGRID_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "MICROGRID_KEY_PASSWORD")
             }
+        }
+    }
+
+    // Two environments (task 27): "dev" can be installed next to "prod" and logs network bodies
+    flavorDimensions += "environment"
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            buildConfigField("boolean", "VERBOSE_LOGGING", "true")
+        }
+        create("prod") {
+            dimension = "environment"
+            buildConfigField("boolean", "VERBOSE_LOGGING", "false")
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Task 25: JaCoCo coverage built into AGP
+            // ./gradlew createProdDebugUnitTestCoverageReport (JVM tests)
+            // ./gradlew createProdDebugAndroidTestCoverageReport (instrumented tests on a device)
+            enableUnitTestCoverage = true
+            enableAndroidTestCoverage = true
+        }
+        release {
+            // AGP 9.3+ DSL: R8 code shrinking + obfuscation + optimized resource shrinking.
+            // Project keep rules: src/main/keepRules/rules.keep
+            optimization {
+                enable = true
+            }
+            signingConfig =
+                if (releaseStoreFile != null) signingConfigs.getByName("release") else null
         }
     }
     compileOptions {
@@ -34,6 +90,14 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    testOptions {
+        // Disables system animations on the test device: Compose UI tests become stable on CI
+        animationsDisabled = true
+        unitTests {
+            // android.util.Log & co. return defaults instead of throwing in JVM tests
+            isReturnDefaultValues = true
+        }
     }
 }
 
