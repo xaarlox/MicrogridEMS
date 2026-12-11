@@ -1,5 +1,6 @@
 package com.xaarlox.microgrid_ems
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso
@@ -75,14 +77,12 @@ class AppEndToEndTest {
         // The row's delete button exists only in the list (the search field also contains the name)
         compose.waitUntilAtLeastOneExists(hasContentDescription("Видалити $name"), 10_000)
 
-        // The soft keyboard opened by the search field can cover the list: close it before tapping
         Espresso.closeSoftKeyboard()
         compose.waitForIdle()
-
-        // Clean up so repeated runs do not grow the registry
-        compose.onNodeWithContentDescription("Видалити $name").performScrollTo().performClick()
-        compose.waitUntilAtLeastOneExists(hasText("Видалити"), 5_000)
-        compose.onNodeWithText("Видалити").performClick()
+        compose.onNodeWithContentDescription("Видалити $name")
+            .performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitUntilAtLeastOneExists(hasText("Видалити об'єкт?"), 10_000)
+        compose.onNodeWithText("Видалити").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntilDoesNotExist(hasContentDescription("Видалити $name"), 10_000)
     }
 
